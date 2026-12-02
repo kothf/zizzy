@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-02
+
+### Changed
+- Level 5 texts rewritten shorter and simpler for 7-year-olds, in English and
+  Russian: new words (call sign, over, fox, solder) are explained in plain
+  words, the club radio question explains taking turns before it asks, and
+  each text says where to go next.
+
 ## [1.7.0] - 2026-12-02
 
 ### Added
