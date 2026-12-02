@@ -176,7 +176,7 @@
           px(g, 'w', 124, 131, 4, 3); px(g, 'w', 132, 131, 2, 3);
           px(g, 'w', 156, 140, 16, 4); px(g, 'w', 160, 128, 2, 12);                                    // the iron's stand
           px(g, 'w', 196, 60, 40, 34); px(g, 'K', 198, 62, 36, 30);
-          drawTextCentered(g, 'HOT!', 216, 66, PAL.R); px(g, 'R', 210, 78, 12, 10); px(g, 'Y', 214, 80, 4, 6);
+          drawTextCentered(g, '(!)', 216, 66, PAL.R); px(g, 'R', 210, 78, 12, 10); px(g, 'Y', 214, 80, 4, 6);
           // shelves of parts: drawers with little knobs
           for (let i = 0; i < 4; i++) { px(g, 'r', 60 + i * 10, 112, 8, 6); px(g, 'W', 63 + i * 10, 114, 2, 2); }
         },
