@@ -68,7 +68,7 @@
     }
 
     return {
-      roomKey: 'l4.room.', intro: 'l4.intro', wonBanner: 'playAgain',
+      roomKey: 'l4.room.', intro: 'l4.intro', wonBanner: 'nextLevel5',
       init(st) {
         Object.assign(st.flags, { panelClean: false, batteriesOk: false, unplugged: false, fuseOn: false, garlandOn: false });
         Object.assign(st, { rackAsked: false, socketAsked: false, meter: 0, beamA: 0 });
@@ -140,7 +140,7 @@
         }
         return false;
       },
-      onWonUse: () => E.restart(),
+      onWonUse: () => E.nextLevel(),
 
       decor: {
         0(g) {
