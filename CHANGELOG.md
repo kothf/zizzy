@@ -6,6 +6,27 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-02
+
+### Added
+- **Level 5, the Radio Club**: five new rooms about radio amateurs, for
+  players of about 7, in English and Russian. A call sign is a radio name
+  nobody else has; on the radio only one talks at a time, so you wait for
+  "over" (answering at once only makes a whistle); the hot soldering iron melts
+  solder to join the last wire of a radio kit, which becomes a pocket receiver;
+  a fox hunt in the night garden, where the receiver beeps faster and its meter
+  fills as Zizzy nears the hidden transmitter, past a sprinkler (a hazard:
+  water and electric things don't mix); a beam antenna works like a torch, so
+  it has to point at the lighthouse, whose keeper answers; and the space
+  station can only be called while it crosses the sky, since radio waves go in
+  straight lines. A reel of solder and the pocket receiver join the items.
+
+### Changed
+- Finishing level 4 leads on to level 5; the start screen lists five levels,
+  and the LEVEL button and the N key go 1 → 2 → 3 → 4 → 5 → 1.
+- Russian: the fuse room of level 4 is now called ЩИТОВАЯ, which fits the
+  status line.
+
 ## [1.6.0] - 2026-11-26
 
 ### Added

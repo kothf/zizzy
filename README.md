@@ -64,6 +64,24 @@ sea, a little ship lost in the dark, and the lighthouse lamp has gone out:
 - *Lamp Room:* the lens gathers the lamp's light into one beam. Switch it on
   and the ship turns away from the rocks.
 
+**Level 5, the Radio Club** — what radio amateurs (hams) do, for players of
+about 7. Tonight the space station flies over the club, and Zizzy wants to call
+the astronauts:
+
+- *Club Room:* a poster with Zizzy's call sign, Z1ZZY (a radio name nobody else
+  has). On the radio only one talks at a time: wait for "over" before you
+  answer.
+- *Workshop:* the hot soldering iron melts solder, which joins the last wire of
+  a radio kit. The kit becomes a pocket receiver.
+- *Garden:* a fox hunt. A tiny transmitter hides under a bush, and the receiver
+  beeps faster (and its meter fills) the closer Zizzy gets. The sprinkler is a
+  hazard: water and electric things don't mix. An apple tree hides a spark.
+- *Roof:* a beam antenna works like a torch. Turn it until it points at the
+  lighthouse from level 4, whose keeper answers.
+- *Star Deck:* the space station crosses the sky and then goes round the far
+  side of the Earth. Radio waves go in straight lines, so call it while it is
+  overhead.
+
 The crane, the Morse key and the dial take over the arrow keys while Zizzy
 works them (a hint line at the bottom says how; ↓ or ← → steps away).
 
@@ -75,7 +93,7 @@ Wrong tries explain instead of punishing; only the live puddle (level 2), the
 lightning (level 3) and the sparking bare wire (level 4) cost a life. The game opens on a start screen where
 you choose the level (the one played last is already picked). Finishing a
 level leads on to the next, the LEVEL button (key N) switches at any time, and
-`?level=2`, `?level=3` or `?level=4` in the address skips the start screen.
+`?level=2` to `?level=5` in the address skips the start screen.
 
 | | Keyboard | Touch |
 |---|---|---|
@@ -139,12 +157,12 @@ trying the insulators before the spoon, running the dynamo and answering one
 quiz question wrong first; then level 3, trying the crane on the wooden crate,
 keying a wrong Morse dash, stopping on the music station and dodging the
 lightning; then level 4, picking the wrong battery, overloading the socket and
-timing the dash past the sparking wire; then it checks deaths, respawning, game over, the
+timing the dash past the sparking wire; then level 5, answering before "over", hunting the fox past the sprinkler, turning the antenna and waiting for the space station; then it checks deaths, respawning, game over, the
 level switch and the 50 Hz timing.
 
-Each level is a world (`js/world.js` to `js/world4.js`: the tile
+Each level is a world (`js/world.js` to `js/world5.js`: the tile
 maps, items and sparks) plus its logic (`js/level1.js` to
-`js/level4.js`: puzzles, hazards and scenery as hooks); `js/game.js` is the engine they share.
+`js/level5.js`: puzzles, hazards and scenery as hooks); `js/game.js` is the engine they share.
 
 Pages load their scripts with `?v=dev`; packaging stamps the release version
 into every asset URL so browsers and CDNs never mix two versions.

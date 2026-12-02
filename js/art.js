@@ -230,6 +230,28 @@ const ITEM_ART = {
     '..www..',
     '..WwW..',
     '...w...'
+  ],
+  // level 5: a reel of solder, and the little receiver built from the kit
+  solder: [
+    '.wwwwww.',
+    'wWwwwwWw',
+    'wwKKKKww',
+    'wwK..Kww',
+    'wwKKKKww',
+    'wWwwwwWw',
+    '.wwwwww.',
+    '.......w'
+  ],
+  finder: [
+    'W.......',
+    '.w......',
+    '..w.....',
+    '..rrrrr.',
+    '..rKKKr.',
+    '..rKGKr.',
+    '..rrrrr.',
+    '..rYrRr.',
+    '..rrrrr.'
   ]
 };
 

@@ -84,7 +84,7 @@ const play = await page.evaluate(() => {
   const expect = (cond, what) => { if (!cond) throw new Error(`${what} (${where()})`); log.push(what); };
   Z.manual(true);
   try {
-    expect(S().dialog && S().dialog.menu && S().dialog.choices.length === 4 && S().dialog.sel === 0, "the game opens on the level choice (4 levels), level 1 picked");
+    expect(S().dialog && S().dialog.menu && S().dialog.choices.length === 5 && S().dialog.sel === 0, "the game opens on the level choice (5 levels), level 1 picked");
     closeDialogs();
     expect(S().level === 0 && S().room === 0 && P().ground, "USE starts level 1 on the cellar floor");
 
@@ -576,6 +576,110 @@ const play4 = await page.evaluate(() => {
 for (const l of play4.log) console.log(`  · ${l}`);
 check(play4.ok, play4.ok ? `level 4 played through without losing a life (${play4.lives} lives, ${play4.seconds} s of game time)` : `level 4: ${play4.error}`);
 
+// Level 5, the radio club: a bot plays it through, trying the wrong things first
+const play5 = await page.evaluate(() => {
+  const { Z, S, P, run, closeDialogs, walkTo, walkToRoom, hop, act, where } = window.bot;
+  const log = [];
+  const expect = (cond, what) => { if (!cond) throw new Error(`${what} (${where()})`); log.push(what); };
+  const text = () => (S().dialog || {}).text || "";
+  const speech = () => (S().speech || {}).text || "";
+  const climbTo = (room, label) => run({ up: true }, () => S().room === room && P().ground && !P().climb, 900, label);
+  const climbDown = (room, label) => run({ down: true }, () => S().room === room && P().ground && !P().climb, 900, label);
+  const answer = i => { run({}, () => S().dialog && S().dialog.shown >= S().dialog.text.length, 400, "the question"); Z.press("slot" + i); Z.step(1); act("use"); };
+  // the sprinkler waters for ticks 30-79 of every 160: start walking just after it stops
+  const afterSpray = () => run({}, () => S().tick % 160 === 81, 170, "the sprinkler stops");
+  Z.manual(true);
+  try {
+    Z.level(5);
+    expect(S().level === 4 && S().room === 0 && /^LEVEL 5/.test(text()), "level 5 starts in the club room with its intro");
+    closeDialogs();
+
+    // --- Club room: the call sign, the solder, and taking turns on the radio
+    act("use");
+    expect(/CALL SIGN/.test(text()), "the poster explains call signs");
+    closeDialogs();
+    walkTo(164, "under the shelf");
+    hop(["right", 14], "onto the shelf");
+    expect(P().y === 144, "stands on the club room shelf");
+    walkTo(196, "to the solder"); act("pick");
+    expect(S().inv.includes("solder"), "takes the solder");
+    walkTo(150, "down from the shelf");
+    walkTo(140, "to the club radio"); act("use");
+    expect(S().dialog && S().dialog.choices && S().dialog.choices.length === 2, "the radio asks when to answer");
+    answer(0);
+    expect(/WHISTLE/.test(text()) && !S().flags.overDone, "talking at once only makes a whistle");
+    closeDialogs();
+    act("use"); answer(1);
+    expect(S().flags.overDone && S().sparks === 1 && /OVER/.test(text()), "waiting for 'over' is right: a spark");
+    closeDialogs();
+
+    // --- Workshop: solder the last wire of the radio kit
+    walkTo(40, "to the ladder");
+    climbTo(2, "up to the workshop");
+    walkTo(140, "to the workbench"); act("use");
+    expect(S().flags.kitDone && S().sparks === 2 && S().inv.includes("finder") && !S().inv.includes("solder"), "the solder joins the wire: the receiver works, a spark");
+    closeDialogs();
+    walkTo(40, "back to the ladder");
+    climbDown(0, "down to the club room");
+
+    // --- Garden: the apple tree's spark, the sprinkler, the fox hunt
+    walkToRoom("right", 1, "club room -> garden");
+    walkTo(84, "under the tree");
+    hop(["left", 10], "onto the low branch");
+    expect(P().y === 144, "on the low branch");
+    walkTo(64, "under the high branch");
+    hop(null, "up to the high branch");
+    expect(P().y === 112, "on the high branch");
+    walkTo(84, "to the spark");
+    expect(S().got.tree && S().sparks === 3, "takes the apple tree spark");
+    walkTo(108, "off the branch");
+    expect(P().y === 176, "back on the grass");
+    afterSpray(); walkTo(154, "past the sprinkler to the bushes");
+    expect(S().lives === 3, "passes the sprinkler while it is off");
+    act("use");
+    expect(/WHERE IS IT LOUDER/.test(speech()) && !S().flags.foxFound, "far from the fox the receiver beeps slowly");
+    walkTo(200, "to the middle bush"); act("use");
+    expect(S().flags.foxFound && S().sparks === 4 && /FOX/.test(text()), "the beeps lead to the fox under the middle bush: a spark");
+    closeDialogs();
+    afterSpray(); walkTo(100, "back past the sprinkler");
+    walkToRoom("left", 0, "garden -> club room");
+
+    // --- Roof: point the beam antenna at the lighthouse
+    walkTo(40, "to the ladder");
+    climbTo(2, "up to the workshop again");
+    walkToRoom("right", 3, "workshop -> roof");
+    walkTo(128, "to the antenna"); act("use");
+    expect(/LIKE A TORCH/.test(text()), "the beam antenna works like a torch");
+    closeDialogs();
+    act("use");
+    expect(/SKY/.test(speech()) && !S().flags.beamDone, "pointed at the sky, nobody answers");
+    act("use");
+    expect(S().flags.beamDone && S().sparks === 5 && /LIGHTHOUSE/.test(text()), "pointed at the lighthouse, the keeper answers: the fifth spark");
+    closeDialogs();
+
+    // --- Star deck: call the space station while it is in the sky
+    walkTo(216, "to the star deck ladder");
+    climbTo(4, "up to the star deck");
+    walkTo(176, "to the telescope"); act("use");
+    expect(/SPACE STATION/.test(text()), "the telescope shows the space station");
+    closeDialogs();
+    walkTo(72, "to the space radio");
+    run({}, () => S().tick % 600 === 400, 700, "the station goes behind the Earth");
+    act("use");
+    expect(/OTHER SIDE OF THE EARTH/.test(text()) && !S().flags.won, "behind the Earth the station can't hear: radio waves go straight");
+    closeDialogs();
+    run({}, () => S().tick % 600 === 10, 700, "the station comes over the horizon");
+    act("use");
+    expect(S().flags.won && /HELLO FROM SPACE/.test(text()), "the space station answers: level 5 won");
+    closeDialogs();
+    return { ok: true, log, lives: S().lives, seconds: Math.round(S().tick / 50) };
+  } catch (e) {
+    return { ok: false, log, error: e.message };
+  }
+});
+for (const l of play5.log) console.log(`  · ${l}`);
+check(play5.ok, play5.ok ? `level 5 played through without losing a life (${play5.lives} lives, ${play5.seconds} s of game time)` : `level 5: ${play5.error}`);
+
 // Level 2 hazard: the puddle under the live cable
 const puddle = await page.evaluate(() => {
   const { Z, S, P, run, closeDialogs, walkTo } = window.bot;
@@ -678,6 +782,19 @@ const arc = await page.evaluate(() => {
 });
 check(arc.died && arc.safe && arc.quiet, "the bare wire's sparks cost a life while the socket is overloaded; Zizzy respawns away, and unplugging makes it safe");
 
+// Level 5 hazard: the garden sprinkler soaks Zizzy while it waters
+const spray = await page.evaluate(() => {
+  const { Z, S, P, run, closeDialogs } = window.bot;
+  Z.level(5); closeDialogs();
+  Object.assign(S(), { room: 1 }); Object.assign(P(), { x: 96, y: 176 });
+  run({}, () => S().tick % 160 === 25, 170, "until just before it waters");
+  run({ right: true }, () => !!S().dialog, 200, "into the spray");
+  const died = S().lives === 2 && /SPRINKLER/.test(S().dialog.text);
+  closeDialogs();
+  return { died, safe: S().room === 1 && P().ground && (P().x < 104 || P().x > 152) };
+});
+check(spray.died && spray.safe, "the sprinkler costs a life while it waters; Zizzy respawns away from it");
+
 // The level button: asks once while playing, remembered, ?level= in the address
 {
   const lv = await page.evaluate(() => {
@@ -685,11 +802,11 @@ check(arc.died && arc.safe && arc.quiet, "the bare wire's sparks cost a life whi
     closeDialogs(); Z.step(5);
     Z.press("level"); Z.step(1);
     // from the last level the button wraps round to level 1
-    const asked = S().level === 3 && /AGAIN FOR LEVEL 1/.test((S().speech || {}).text || "");
+    const asked = S().level === 4 && /AGAIN FOR LEVEL 1/.test((S().speech || {}).text || "");
     Z.press("level"); Z.step(1);
     return { asked, switched: S().level === 0, stored: localStorage.getItem("zizzy-level") };
   });
-  check(lv.asked && lv.switched && lv.stored === "1", "the level button asks once while playing, then switches level, from 4 round to 1 (and remembers it)");
+  check(lv.asked && lv.switched && lv.stored === "1", "the level button asks once while playing, then switches level, from 5 round to 1 (and remembers it)");
   await page.goto(url + "?level=2"); await page.waitForFunction(() => window.zizzy);
   const q = await page.evaluate(() => ({ level: window.zizzy.state.level, on: document.querySelector('#level [data-v="1"]').classList.contains("on") }));
   check(q.level === 1 && q.on, "?level=2 in the address opens level 2, and the HUD shows it");

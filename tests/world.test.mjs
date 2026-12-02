@@ -12,11 +12,12 @@ runInThisContext(readFileSync(new URL("../js/world.js", import.meta.url), "utf8"
 runInThisContext(readFileSync(new URL("../js/world2.js", import.meta.url), "utf8"), { filename: "world2.js" });
 runInThisContext(readFileSync(new URL("../js/world3.js", import.meta.url), "utf8"), { filename: "world3.js" });
 runInThisContext(readFileSync(new URL("../js/world4.js", import.meta.url), "utf8"), { filename: "world4.js" });
+runInThisContext(readFileSync(new URL("../js/world5.js", import.meta.url), "utf8"), { filename: "world5.js" });
 const WORLDS = globalThis.ZIZZY_WORLDS;
 const solid = ch => ch === "#" || ch === "X";
 
-test("four levels, each with its own world", () => {
-  assert.equal(WORLDS.length, 4);
+test("five levels, each with its own world", () => {
+  assert.equal(WORLDS.length, 5);
   assert.equal(WORLDS[0], globalThis.ZIZZY_WORLD);
 });
 
@@ -117,20 +118,26 @@ test("every character on the canvas exists in the 8-px font, in both languages",
 test("texts fit their boxes in both languages", () => {
   for (const lang of ["en", "ru"]) {
     const S = STRINGS[lang];
-    for (let i = 0; i < 5; i++) for (const p of ["room.", "l2.room.", "l3.room."]) assert.ok(S[p + i].length <= 22, `${lang} ${p}${i} name fits the status line between lives and sparks`);
+    for (let i = 0; i < 5; i++) for (const p of ["room.", "l2.room.", "l3.room.", "l4.room.", "l5.room."]) assert.ok(S[p + i].length <= 22, `${lang} ${p}${i} name fits the status line between lives and sparks`);
     for (const k of ["sign.deep", "sign.stop"]) assert.ok(S[k].length <= 4, `${lang} ${k} fits the painted sign`);
     assert.ok(S["l2.sign.danger"].length <= 6, `${lang} the danger sign fits its board`);
     // the hint under a machine Zizzy works (crane, Morse key, dial): one line across the screen
     for (const k of ["l3.crane.hint", "l3.morse.hint", "l3.tune.hint"]) assert.ok(S[k].length <= 31, `${lang} ${k} fits one line`);
     // the start screen: the title and every level on one screen
-    const menu = [1, 2, 3].map(i => wrap(S[`menu.l${i}`], 26));
+    const menu = [1, 2, 3, 4, 5].map(i => wrap(S[`menu.l${i}`], 26));
     assert.ok(menu.flat().every(l => l.length <= 26) && wrap(S["menu.title"], 28).length + menu.flat().length <= 14, `${lang} the start screen fits`);
-    for (const k of ["playAgain", "nextLevel", "nextLevel3"]) assert.ok(S[k].length <= 25, `${lang} ${k} fits its 200 px banner`);
+    for (const k of ["playAgain", "nextLevel", "nextLevel3", "nextLevel4", "nextLevel5"]) assert.ok(S[k].length <= 25, `${lang} ${k} fits its 200 px banner`);
     // quiz answers: 26 characters a line after the "> " marker; question and both answers on one screen
     for (let q = 1; q <= 4; q++) {
       const a = [S[`l2.q${q}.a`], S[`l2.q${q}.b`]].map(t => wrap(t, 26));
       assert.ok(a.flat().every(l => l.length <= 26), `${lang} quiz ${q}: an answer word is too long`);
       assert.ok(wrap(S[`l2.q${q}`], 28).length + a.flat().length <= 14, `${lang} quiz ${q} fits the screen`);
+    }
+    // the other questions (levels 4 and 5): the question and its answers on one screen
+    for (const [q, answers] of [["l4.rack", ["a", "b", "c"]], ["l4.socket", ["a", "b"]], ["l5.radio", ["a", "b"]]]) {
+      const a = answers.map(x => wrap(S[`${q}.${x}`], 26));
+      assert.ok(a.flat().every(l => l.length <= 26), `${lang} ${q}: an answer word is too long`);
+      assert.ok(wrap(S[q], 28).length + a.flat().length + answers.length / 2 <= 16, `${lang} ${q} fits the screen`);
     }
     for (const k of canvasKeys(lang)) {
       const text = filled(lang, k);
